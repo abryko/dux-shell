@@ -71,18 +71,15 @@ BasePill {
             return;
         popout.currentWindow = activeWindow;
         popout.processId = CompositorService.windowPid(activeWindow);
-        root.positionPopout(popout);
     }
 
     onActiveWindowChanged: {
         updateDesktopEntry();
         if (focusedWindowPopoutLoader.item?.shouldBeVisible) {
-            if (activeWindow) {
+            if (activeWindow)
                 syncPopoutState();
-                Qt.callLater(() => root.syncPopoutState());
-            } else {
-                focusedWindowPopoutLoader.item.close();
-            }
+            else
+                focusedWindowPopoutLoader.item.instantClose();
         }
     }
 
@@ -333,7 +330,10 @@ BasePill {
             if (!focusedWindowPopoutLoader.item)
                 return;
 
-            root.syncPopoutState();
+            if (!root.popoutVisible) {
+                root.syncPopoutState();
+                root.positionPopout(focusedWindowPopoutLoader.item);
+            }
             focusedWindowPopoutLoader.item.toggle();
         }
     }
