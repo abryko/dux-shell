@@ -52,7 +52,7 @@ function facade(compositor, globals) {
         filterCurrentDisplay,
         ...globals
     });
-    for (const name of ["_windowAlive", "_fallbackActiveWindow", "_retainedWindow", "_screenActiveWindow", "activeWindowForScreen", "windowPid", "windowOnActiveWorkspace", "windowsHideBar", "windowsOverlapDock", "maximizedWindowOnScreen", "specialWorkspaceName"])
+    for (const name of ["_toplevelOnScreen", "_windowAlive", "_fallbackActiveWindow", "_retainedWindow", "_screenActiveWindow", "activeWindowForScreen", "windowPid", "windowOnActiveWorkspace", "windowsHideBar", "windowsOverlapDock", "maximizedWindowOnScreen", "specialWorkspaceName"])
         lift(compositorService, name, context);
     return context;
 }
@@ -150,6 +150,14 @@ test("niri last-focused fallback applies only while the popout is open, ghosts o
     assert.deepEqual(focusedAppNiri(empty, "DP-1", false, null, empty.toplevels[0]), { activeWindow: null, onActiveWorkspace: false, pid: 0 });
     const noActive = niriState("noActiveWorkspace");
     assert.deepEqual(focusedAppNiri(noActive, "DP-3", false, null, null), { activeWindow: 0, onActiveWorkspace: true, pid: 104 });
+});
+
+test("sway drops the retained window once it leaves the screen", () => {
+    const toplevel = { screens: [{ name: "DP-1" }] };
+    const context = facade("sway", { ToplevelManager: { activeToplevel: null, toplevels: { values: [toplevel] } } });
+    assert.equal(context.activeWindowForScreen("DP-1", toplevel, true), toplevel);
+    toplevel.screens = [];
+    assert.equal(context.activeWindowForScreen("DP-1", toplevel, true), null);
 });
 
 test("niri edges: the bar hides for any tiled window, the dock only when geometry crosses its edge", () => {

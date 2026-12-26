@@ -58,6 +58,14 @@ BasePill {
         }
     }
 
+    // While the popout holds the keyboard, Sway switches workspace without activating a window
+    Connections {
+        target: root.activeWindow
+        function onScreensChanged() {
+            root.updateActiveWindow();
+        }
+    }
+
     Connections {
         target: DesktopEntries
         function onApplicationsChanged() {

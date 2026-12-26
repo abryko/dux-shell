@@ -250,6 +250,14 @@ Singleton {
         }
     }
 
+    // Sway activates a window before it reports which output shows it
+    Connections {
+        target: root.isSway ? ToplevelManager.activeToplevel : null
+        function onScreensChanged() {
+            root.workspaceStateChanged();
+        }
+    }
+
     Binding {
         target: UmbrielService
         property: "active"
@@ -1338,6 +1346,8 @@ Singleton {
         switch (compositor) {
         case "niri":
             return WindowModel.niriActiveWorkspaceOccupied(NiriService.windows, NiriService.allWorkspaces, screenName ?? "") ? previous : null;
+        case "sway":
+            return _toplevelOnScreen(previous, screenName) ? previous : null;
         default:
             return previous;
         }
