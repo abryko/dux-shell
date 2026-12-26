@@ -249,3 +249,16 @@ test("niri maximized: counts while its column is viewed or a floating window is 
     assert.equal(niriMaximized(s, 11), false);
     assert.equal(niriMaximized(s, 12), true);
 });
+
+test("sway reports a PID only when every window it could be shares it", () => {
+    const view = (id, pid) => ({ foreign_toplevel_identifier: id, pid, nodes: [], floating_nodes: [] });
+    const tree = { nodes: [view("a", 1)], floating_nodes: [view("b", 2)] };
+    const ext = (identifier, title, appId = "app") => ({ identifier, title, appId });
+    const pid = (...exts) => model.swayWindowPid(exts, tree, { appId: "app", title: "one" });
+    assert.equal(pid(ext("a", "two"), ext("b", "one")), 2);
+    assert.equal(pid(ext("a", "one"), ext("b", "one")), 0);
+    // XWayland twin
+    assert.equal(pid(ext("a", "one"), ext("b", "one", "")), 0);
+    // Opened after the tree was read
+    assert.equal(pid(ext("a", "one"), ext("c", "one")), 0);
+});

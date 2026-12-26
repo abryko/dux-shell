@@ -1360,6 +1360,18 @@ Singleton {
         return _screenActiveWindow(screenName);
     }
 
+    function fetchWindowPid(toplevel, callback) {
+        if (!isSway) {
+            callback(windowPid(toplevel));
+            return;
+        }
+        // The list only starts to fill on first access, so not in the callback
+        const extToplevels = ExtToplevelList.toplevels;
+        Proc.runCommand("sway-window-pid", ["swaymsg", "-t", "get_tree", "-r"], (output, exitCode) => {
+            callback(exitCode === 0 ? WindowModel.swayWindowPid(extToplevels.values, JSON.parse(output), toplevel) : 0);
+        }, 0);
+    }
+
     function windowPid(toplevel) {
         if (!toplevel)
             return 0;

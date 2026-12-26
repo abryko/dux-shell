@@ -69,8 +69,11 @@ BasePill {
         const popout = focusedWindowPopoutLoader.item;
         if (!popout || !activeWindow || !root.parentScreen)
             return;
-        popout.currentWindow = activeWindow;
-        popout.processId = CompositorService.windowPid(activeWindow);
+        const window = activeWindow;
+        CompositorService.fetchWindowPid(window, pid => {
+            popout.currentWindow = window;
+            popout.processId = pid;
+        });
     }
 
     onActiveWindowChanged: {
@@ -331,6 +334,8 @@ BasePill {
                 return;
 
             if (!root.popoutVisible) {
+                focusedWindowPopoutLoader.item.currentWindow = activeWindow;
+                focusedWindowPopoutLoader.item.processId = 0;
                 root.syncPopoutState();
                 root.positionPopout(focusedWindowPopoutLoader.item);
             }

@@ -199,6 +199,16 @@ function mangoWindowPid(windows, sortedWindow) {
     return windows.find(w => w.id === sortedWindow.mangoWindowId)?.pid || 0;
 }
 
+// XWayland handles carry no app ID and same-titled windows look alike: only a PID every candidate shares is safe
+function swayWindowPid(extToplevels, tree, toplevel) {
+    const nodes = [tree];
+    for (const node of nodes)
+        nodes.push(...node.nodes, ...node.floating_nodes);
+    const candidates = extToplevels.filter(ext => ext.title === toplevel.title && (!ext.appId || ext.appId === toplevel.appId));
+    const pids = candidates.map(ext => nodes.find(node => node.foreign_toplevel_identifier === ext.identifier)?.pid);
+    return pids.every(pid => pid === pids[0]) ? pids[0] || 0 : 0;
+}
+
 function mangoVisibleWindows(windows, output, screenName) {
     const active = new Set(output?.activeTags || []);
     return windows.filter(win => {
